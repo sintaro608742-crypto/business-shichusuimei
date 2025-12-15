@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ビジネス四柱推命 | 起業タイミング診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        /* アクセス拒否 */
+        .access-denied {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .access-denied h2 {
+            color: #f5af19;
+            margin-bottom: 20px;
+        }
+
+        .access-denied p {
+            opacity: 0.8;
+            line-height: 1.8;
+        }
+
+        /* メインコンテンツ */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card h2 {
+            color: #f5af19;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        /* 入力フォーム */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .date-inputs select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .date-inputs select:focus {
+            border-color: #f5af19;
+        }
+
+        .date-inputs select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(245, 175, 25, 0.4);
+        }
+
+        /* 結果画面 */
+        .result-section {
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .element-badge {
+            display: inline-block;
+            font-size: 3em;
+            padding: 20px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+        }
+
+        .element-wood { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .element-fire { background: linear-gradient(135deg, #f12711 0%, #f5af19 100%); }
+        .element-earth { background: linear-gradient(135deg, #bc8f5b 0%, #d4a456 100%); }
+        .element-metal { background: linear-gradient(135deg, #c9d6ff 0%, #e2e2e2 100%); color: #333; }
+        .element-water { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+
+        .result-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .result-description {
+            opacity: 0.9;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* 運勢カレンダー */
+        .fortune-calendar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .fortune-month {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .fortune-month .month-name {
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+
+        .fortune-month .fortune-level {
+            font-size: 1.5em;
+            margin: 5px 0;
+        }
+
+        .fortune-good { color: #38ef7d; }
+        .fortune-neutral { color: #f5af19; }
+        .fortune-bad { color: #f12711; }
+
+        /* 詳細情報 */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .detail-item .label {
+            font-size: 0.8em;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 1.2em;
+            color: #f5af19;
+        }
+
+        /* アドバイス */
+        .advice-box {
+            background: rgba(245, 175, 25, 0.1);
+            border-left: 4px solid #f5af19;
+            padding: 15px;
+            border-radius: 0 10px 10px 0;
+            margin-top: 15px;
+        }
+
+        .advice-box h3 {
+            color: #f5af19;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .advice-box p {
+            opacity: 0.9;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        /* タイミング */
+        .timing-section {
+            margin-top: 20px;
+        }
+
+        .timing-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .timing-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+
+        .timing-content {
+            flex: 1;
+        }
+
+        .timing-title {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .timing-detail {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        /* 戻るボタン */
+        .btn-back {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-top: 15px;
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* 印刷 */
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            .btn, .form-section {
+                display: none;
+            }
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 480px) {
+            .fortune-calendar {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ビジネス四柱推命</h1>
+            <p>運勢から読み解く、あなたの起業タイミング</p>
+        </div>
+
+        <!-- アクセス拒否 -->
+        <div id="accessDenied" class="access-denied">
+            <h2>アクセスキーが必要です</h2>
+            <p>
+                このツールは説明会参加者限定です。<br>
+                説明会でお渡しするURLからアクセスしてください。<br><br>
+                ご質問は説明会運営までお問い合わせください。
+            </p>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div id="mainContent" class="main-content">
+            <!-- 入力フォーム -->
+            <div id="formSection" class="form-section">
+                <div class="card">
+                    <h2>生年月日を入力</h2>
+                    <p style="opacity: 0.7; margin-bottom: 20px; font-size: 0.9em;">
+                        四柱推命であなたの運勢とベストな起業タイミングを診断します
+                    </p>
+
+                    <div class="form-group">
+                        <label>生年月日</label>
+                        <div class="date-inputs">
+                            <select id="birthYear"></select>
+                            <select id="birthMonth"></select>
+                            <select id="birthDay"></select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="analyze()">運勢を診断する</button>
+                </div>
+
+                <div class="card">
+                    <h2>このアプリでわかること</h2>
+                    <div style="opacity: 0.9; line-height: 1.8;">
+                        <p>・あなたの五行（木火土金水）タイプ</p>
+                        <p>・2025年の月別運勢カレンダー</p>
+                        <p>・起業に最適なタイミング</p>
+                        <p>・ラッキーカラー・方位</p>
+                        <p>・ビジネスで気をつけること</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果画面 -->
+            <div id="resultSection" class="result-section">
+                <div class="card" style="text-align: center;">
+                    <div id="elementBadge" class="element-badge"></div>
+                    <div id="resultTitle" class="result-title"></div>
+                    <div id="resultDescription" class="result-description"></div>
+                </div>
+
+                <div class="card">
+                    <h2>2025年 月別運勢カレンダー</h2>
+                    <div id="fortuneCalendar" class="fortune-calendar"></div>
+                    <div class="advice-box">
+                        <h3>運勢の見方</h3>
+                        <p id="calendarAdvice"></p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>あなたのラッキー要素</h2>
+                    <div id="luckyGrid" class="detail-grid"></div>
+                </div>
+
+                <div class="card">
+                    <h2>起業タイミングアドバイス</h2>
+                    <div id="timingSection" class="timing-section"></div>
+                </div>
+
+                <div class="card">
+                    <h2>ビジネスで気をつけること</h2>
+                    <div id="cautionBox" class="advice-box" style="margin-top: 0;"></div>
+                </div>
+
+                <button class="btn btn-back" onclick="backToForm()">もう一度診断する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // アクセスキー設定
+        const validKeys = {
+            "demo": { expires: "2099-12-31", name: "デモ用（無期限）" },
+            "1215session": { expires: "2024-12-22", name: "12/15説明会" },
+        };
+
+        // アクセスチェック
+        function checkAccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const key = urlParams.get('key');
+            if (!key || !validKeys[key]) return false;
+            const keyData = validKeys[key];
+            const expireDate = new Date(keyData.expires);
+            const today = new Date();
+            return today <= expireDate;
+        }
+
+        // 初期化
+        function init() {
+            if (checkAccess()) {
+                document.getElementById('accessDenied').style.display = 'none';
+                document.getElementById('mainContent').classList.add('active');
+                initDateSelects();
+            }
+        }
+
+        // 日付セレクト初期化
+        function initDateSelects() {
+            const yearSelect = document.getElementById('birthYear');
+            const monthSelect = document.getElementById('birthMonth');
+            const daySelect = document.getElementById('birthDay');
+
+            // 年（1940-2010）
+            for (let y = 2010; y >= 1940; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y + '年';
+                yearSelect.appendChild(opt);
+            }
+            yearSelect.value = 1985;
+
+            // 月
+            for (let m = 1; m <= 12; m++) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m + '月';
+                monthSelect.appendChild(opt);
+            }
+
+            // 日
+            for (let d = 1; d <= 31; d++) {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d + '日';
+                daySelect.appendChild(opt);
+            }
+        }
+
+        // 五行データ
+        const elementData = {
+            wood: {
+                name: '木',
+                emoji: '🌳',
+                title: '成長力タイプ',
+                description: 'あなたは「木」の気を持っています。木は成長と発展を象徴します。新しいことを始める力、アイデアを形にする力に優れています。起業においては、イノベーションや新規事業の立ち上げで力を発揮します。',
+                luckyColor: 'グリーン、ブルー',
+                luckyDirection: '東、南東',
+                luckyNumber: '3, 8',
+                luckyBusiness: 'IT、教育、コンサルティング',
+                caution: '焦りすぎに注意。木は急成長すると折れやすい。じっくりと根を張る時間も大切に。また、一人で抱え込まず、チームの力を借りることで大きく成長できます。',
+                timingAdvice: [
+                    { icon: '🌱', title: '種まきの時期', detail: '春（3-5月）は新しいことを始めるのに最適' },
+                    { icon: '🌿', title: '成長の時期', detail: '夏（6-8月）は積極的に行動を' },
+                    { icon: '🍂', title: '収穫の時期', detail: '秋（9-11月）は成果を刈り取る時' },
+                    { icon: '❄️', title: '充電の時期', detail: '冬（12-2月）は学びと準備の時間' }
+                ]
+            },
+            fire: {
+                name: '火',
+                emoji: '🔥',
+                title: '情熱力タイプ',
+                description: 'あなたは「火」の気を持っています。火は情熱とカリスマ性を象徴します。人を惹きつける魅力、周囲を巻き込む力に優れています。起業においては、営業力やマーケティング、リーダーシップで力を発揮します。',
+                luckyColor: 'レッド、オレンジ',
+                luckyDirection: '南',
+                luckyNumber: '2, 7',
+                luckyBusiness: 'マーケティング、広告、飲食',
+                caution: '燃え尽き症候群に注意。火は燃料がないと消えてしまいます。休息を取り、エネルギーを補給することを忘れずに。また、勢いだけでなく、計画性を持つことも大切です。',
+                timingAdvice: [
+                    { icon: '☀️', title: '輝く時期', detail: '夏（6-8月）はあなたの季節。積極的に動こう' },
+                    { icon: '🌟', title: '注目される時期', detail: '午前中は特にパフォーマンスが高い' },
+                    { icon: '🔥', title: '情熱が燃える時期', detail: '週の前半（月-水）に重要な商談を' },
+                    { icon: '💫', title: '充電の時期', detail: '冬は控えめに。エネルギーを蓄えよう' }
+                ]
+            },
+            earth: {
+                name: '土',
+                emoji: '🏔️',
+                title: '安定力タイプ',
+                description: 'あなたは「土」の気を持っています。土は安定と信頼を象徴します。堅実さ、継続力、人との信頼関係を築く力に優れています。起業においては、長期的なビジネス構築、顧客との関係性構築で力を発揮します。',
+                luckyColor: 'イエロー、ブラウン',
+                luckyDirection: '中央、南西、北東',
+                luckyNumber: '5, 0',
+                luckyBusiness: '不動産、金融、コンサルティング',
+                caution: '変化を恐れすぎないこと。土は動かないと固まってしまいます。安定を求めすぎるあまり、チャンスを逃さないように。時には冒険も必要です。',
+                timingAdvice: [
+                    { icon: '🏗️', title: '基盤を作る時期', detail: '年始（1-3月）は計画と準備に最適' },
+                    { icon: '🌾', title: '着実に進む時期', detail: '土用の期間は慎重に判断を' },
+                    { icon: '📈', title: '安定成長の時期', detail: '秋（9-11月）は堅実な成果を' },
+                    { icon: '🛡️', title: '守りの時期', detail: '無理な拡大より、足元固めを優先' }
+                ]
+            },
+            metal: {
+                name: '金',
+                emoji: '💎',
+                title: '決断力タイプ',
+                description: 'あなたは「金」の気を持っています。金は決断力と洗練を象徴します。物事を見極める力、無駄を省く力に優れています。起業においては、戦略立案、効率化、高品質なサービス提供で力を発揮します。',
+                luckyColor: 'ホワイト、ゴールド',
+                luckyDirection: '西、北西',
+                luckyNumber: '4, 9',
+                luckyBusiness: '金融、コンサルティング、高級品',
+                caution: '完璧主義に陥りすぎないこと。金は磨きすぎると薄くなります。「完璧」を待つより、「及第点」で動くことも大切。また、柔軟性も意識しましょう。',
+                timingAdvice: [
+                    { icon: '⚔️', title: '決断の時期', detail: '秋（9-11月）は大きな決断に最適' },
+                    { icon: '💰', title: '収穫の時期', detail: '年末は成果を刈り取る時' },
+                    { icon: '🔍', title: '見極めの時期', detail: '午後は冷静な判断ができる時間帯' },
+                    { icon: '✨', title: '磨きの時期', detail: '冬はスキルアップに集中を' }
+                ]
+            },
+            water: {
+                name: '水',
+                emoji: '💧',
+                title: '適応力タイプ',
+                description: 'あなたは「水」の気を持っています。水は知恵と適応力を象徴します。状況を読む力、柔軟に対応する力に優れています。起業においては、市場分析、顧客理解、柔軟なビジネスモデルで力を発揮します。',
+                luckyColor: 'ブラック、ネイビー',
+                luckyDirection: '北',
+                luckyNumber: '1, 6',
+                luckyBusiness: 'マーケティング、リサーチ、IT',
+                caution: '流されすぎないこと。水は器がないと形を保てません。柔軟性は強みですが、自分の軸を持つことも大切。「何でもやる」より「これだけは譲れない」を持ちましょう。',
+                timingAdvice: [
+                    { icon: '🌊', title: '流れに乗る時期', detail: '冬（12-2月）は直感が冴える季節' },
+                    { icon: '💡', title: 'アイデアの時期', detail: '夜は創造性が高まる時間帯' },
+                    { icon: '🔄', title: '変化の時期', detail: '新月・満月は新しいことを始めるサイン' },
+                    { icon: '📚', title: '学びの時期', detail: '週末はインプットに最適' }
+                ]
+            }
+        };
+
+        // 干支から五行を算出（簡易版）
+        function calculateElement(year, month, day) {
+            // 簡易的な算出（実際の四柱推命はより複雑）
+            const stems = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'];
+            const yearStem = stems[year % 10];
+            const monthStem = stems[(year + month) % 10];
+            const dayStem = stems[(year + month + day) % 10];
+
+            // 最も影響力の大きい日干を採用
+            const stemToElement = {
+                '木': 'wood', '火': 'fire', '土': 'earth', '金': 'metal', '水': 'water'
+            };
+
+            return stemToElement[dayStem];
+        }
+
+        // 月運を生成
+        function generateMonthlyFortune(element) {
+            const fortunes = [];
+            const goodMonths = {
+                wood: [3, 4, 5, 6],
+                fire: [5, 6, 7, 8],
+                earth: [3, 6, 9, 12],
+                metal: [8, 9, 10, 11],
+                water: [11, 12, 1, 2]
+            };
+
+            const good = goodMonths[element];
+
+            for (let m = 1; m <= 12; m++) {
+                let level;
+                if (good.includes(m)) {
+                    level = 'good';
+                } else if (good.includes((m + 6 - 1) % 12 + 1)) {
+                    level = 'bad';
+                } else {
+                    level = 'neutral';
+                }
+                fortunes.push({ month: m, level: level });
+            }
+
+            return fortunes;
+        }
+
+        // 診断実行
+        function analyze() {
+            const year = parseInt(document.getElementById('birthYear').value);
+            const month = parseInt(document.getElementById('birthMonth').value);
+            const day = parseInt(document.getElementById('birthDay').value);
+
+            const element = calculateElement(year, month, day);
+            const data = elementData[element];
+
+            // 結果表示
+            document.getElementById('elementBadge').textContent = data.emoji;
+            document.getElementById('elementBadge').className = 'element-badge element-' + element;
+            document.getElementById('resultTitle').textContent = `あなたは「${data.name}」の気 - ${data.title}`;
+            document.getElementById('resultDescription').textContent = data.description;
+
+            // 月運カレンダー
+            const fortunes = generateMonthlyFortune(element);
+            const calendarHtml = fortunes.map(f => {
+                const levelClass = 'fortune-' + f.level;
+                const emoji = f.level === 'good' ? '◎' : (f.level === 'bad' ? '△' : '○');
+                return `
+                    <div class="fortune-month">
+                        <div class="month-name">${f.month}月</div>
+                        <div class="fortune-level ${levelClass}">${emoji}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('fortuneCalendar').innerHTML = calendarHtml;
+
+            document.getElementById('calendarAdvice').textContent =
+                '◎は運気上昇期。新しいことを始めるのに最適。○は安定期。着実に進めましょう。△は注意期。大きな決断は控えめに。';
+
+            // ラッキー要素
+            const luckyHtml = `
+                <div class="detail-item">
+                    <div class="label">ラッキーカラー</div>
+                    <div class="value">${data.luckyColor}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">ラッキー方位</div>
+                    <div class="value">${data.luckyDirection}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">ラッキーナンバー</div>
+                    <div class="value">${data.luckyNumber}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">相性の良いビジネス</div>
+                    <div class="value">${data.luckyBusiness}</div>
+                </div>
+            `;
+            document.getElementById('luckyGrid').innerHTML = luckyHtml;
+
+            // タイミングアドバイス
+            const timingHtml = data.timingAdvice.map(t => `
+                <div class="timing-item">
+                    <div class="timing-icon">${t.icon}</div>
+                    <div class="timing-content">
+                        <div class="timing-title">${t.title}</div>
+                        <div class="timing-detail">${t.detail}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('timingSection').innerHTML = timingHtml;
+
+            // 注意点
+            document.getElementById('cautionBox').innerHTML = `<p>${data.caution}</p>`;
+
+            // 画面切り替え
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('resultSection').classList.add('active');
+        }
+
+        // 戻る
+        function backToForm() {
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('active');
+        }
+
+        // 起動
+        init();
+    </script>
+</body>
+</html>
