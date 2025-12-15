@@ -409,30 +409,26 @@
     </div>
 
     <script>
-        // アクセスキー設定
+        /* アクセスキー機能（現在無効化中。必要時に復活可能）
         const validKeys = {
             "demo": { expires: "2099-12-31", name: "デモ用（無期限）" },
-            "1215session": { expires: "2024-12-22", name: "12/15説明会" },
+            "1215session": { expires: "2025-12-22", name: "12/15説明会" },
         };
-
-        // アクセスチェック
         function checkAccess() {
             const urlParams = new URLSearchParams(window.location.search);
             const key = urlParams.get('key');
             if (!key || !validKeys[key]) return false;
             const keyData = validKeys[key];
             const expireDate = new Date(keyData.expires);
-            const today = new Date();
-            return today <= expireDate;
+            return new Date() <= expireDate;
         }
+        */
 
         // 初期化
         function init() {
-            if (checkAccess()) {
-                document.getElementById('accessDenied').style.display = 'none';
-                document.getElementById('mainContent').classList.add('active');
-                initDateSelects();
-            }
+            document.getElementById('accessDenied').style.display = 'none';
+            document.getElementById('mainContent').classList.add('active');
+            initDateSelects();
         }
 
         // 日付セレクト初期化
